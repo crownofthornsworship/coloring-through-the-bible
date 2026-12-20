@@ -133,8 +133,13 @@ function setupPointers(){const v=$('#viewport');let pointers=new Map(),start=nul
  v.addEventListener('wheel',e=>{e.preventDefault();const b=v.getBoundingClientRect();setZoom(zoom*(e.deltaY>0?.9:1.1),e.clientX-b.left,e.clientY-b.top);},{passive:false});
 }
 function hint(){
+ if(mode==='guided'&&!regions.some(r=>r.color===selected&&!fills[r.id])){
+  const next=regions.find(r=>!fills[r.id]);
+  if(!next){message('Every area is colored. Beautifully done!');return;}
+  selected=next.color;custom=palette[selected];hintCursor=0;saveWork();update();
+ }
  const candidates=regions.filter(r=>!fills[r.id]&&(mode==='free'||r.color===selected)).sort((a,b)=>Number(b.radius||0)-Number(a.radius||0));
- if(!candidates.length){message('This color is complete. Choose another color.');return;}
+ if(!candidates.length){message('Every area is colored. Beautifully done!');return;}
  const r=candidates[hintCursor%candidates.length];hintCursor++;
  const el=$(`[data-region="${r.id}"]`),v=$('#viewport'),box=el.getBBox();
  const size=drawingWidth(v),units=difficulty.startsWith('v2-')?1200:600;
